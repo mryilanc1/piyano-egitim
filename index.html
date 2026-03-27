@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piyano Rehberi - Experience'a Giden Yol</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0c0c14;--surface:#14141e;--surface2:#1c1c2a;--surface3:#242436;
+--border:#2e2e44;--text:#e8e6e3;--text-dim:#8888a0;
+--accent:#c9a96e;--accent-light:#e0c992;--accent-dim:rgba(201,169,110,0.12);
+--green:#4ade80;--green-dim:rgba(74,222,128,0.12);
+--blue:#60a5fa;--blue-dim:rgba(96,165,250,0.12);
+--purple:#a78bfa;--red:#f87171;--orange:#fb923c;--pink:#f472b6;--cyan:#22d3ee;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+
+/* ===== PIANO STICKY ===== */
+#piano-area{position:sticky;top:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--border)}
+#piano-area.shadow{box-shadow:0 4px 30px rgba(0,0,0,.5)}
+
+/* controls */
+.p-controls{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.4rem .8rem;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.cb{padding:.3rem .7rem;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);border-radius:5px;font-size:.68rem;font-family:inherit;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.04em;font-weight:500;user-select:none}
+.cb:hover{border-color:var(--accent);color:var(--accent)}.cb.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.cdiv{width:1px;height:20px;background:var(--border);margin:0 .3rem}
+.clbl{font-size:.62rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-right:.2rem}
+.sustain-ind{display:inline-flex;align-items:center;gap:.25rem;font-size:.68rem;color:var(--text-dim)}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .15s}
+.sdot.on{background:var(--green);box-shadow:0 0 8px rgba(74,222,128,.5)}
+
+/* piano */
+.piano-wrap{display:flex;justify-content:center;padding:.6rem .3rem .8rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.piano{display:flex;position:relative;user-select:none;touch-action:none}
+
+.piano .wk{
+width:28px;height:145px;
+background:linear-gradient(to bottom,#f8f6f0,#e8e4da);
+border:1px solid #b8b4a8;border-top:none;border-radius:0 0 5px 5px;
+cursor:pointer;position:relative;z-index:1;margin-right:-1px;
+display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;
+transition:background .06s}
+.piano .wk:active,.piano .wk.pressed{background:linear-gradient(to bottom,#ddd8cc,#ccc8bc);box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.piano .wk.hl{background:linear-gradient(to bottom,rgba(201,169,110,.4),rgba(201,169,110,.22))}
+.piano .wk.pressed.hl,.piano .wk:active.hl{background:linear-gradient(to bottom,rgba(201,169,110,.65),rgba(201,169,110,.45))}
+.piano .wk.correct{background:linear-gradient(to bottom,rgba(74,222,128,.45),rgba(74,222,128,.22))!important}
+.piano .wk.wrong{background:linear-gradient(to bottom,rgba(248,113,113,.5),rgba(248,113,113,.25))!important}
+.piano .wk.group2{border-bottom:3px solid var(--blue)}
+.piano .wk.group3{border-bottom:3px solid var(--purple)}
+
+.bkw{position:absolute;z-index:3;top:0}
+.piano .bk{
+width:18px;height:90px;
+background:linear-gradient(to bottom,#333,#1a1a1a);
+border-radius:0 0 4px 4px;cursor:pointer;
+box-shadow:0 3px 5px rgba(0,0,0,.5),inset 0 -1px 2px rgba(255,255,255,.04);
+display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;
+transition:background .06s}
+.piano .bk:active,.piano .bk.pressed{background:linear-gradient(to bottom,#444,#2a2a2a);box-shadow:0 1px 3px rgba(0,0,0,.5);height:88px}
+.piano .bk.hl{background:linear-gradient(to bottom,rgba(201,169,110,.6),rgba(201,169,110,.3))}
+.piano .bk.correct{background:linear-gradient(to bottom,rgba(74,222,128,.6),rgba(74,222,128,.3))!important}
+.piano .bk.wrong{background:linear-gradient(to bottom,rgba(248,113,113,.65),rgba(248,113,113,.35))!important}
+
+/* labels on keys */
+.kl{font-size:.48rem;font-weight:600;color:#888;pointer-events:none;text-align:center;line-height:1}
+.bk .kl{color:#999;font-size:.38rem}
+.kf{font-size:.52rem;font-weight:700;color:var(--accent);pointer-events:none;margin-top:1px}
+.bk .kf{color:var(--accent-light);font-size:.42rem}
+.kk{font-family:'JetBrains Mono',monospace;font-size:.46rem;font-weight:500;color:#aaa;pointer-events:none;background:rgba(0,0,0,.08);border-radius:2px;padding:0 1px;margin-top:1px}
+.bk .kk{color:#777;font-size:.38rem}
+.lbl-hide{display:none!important}
+
+/* Orta Do vurgu */
+.piano .wk.middle-c{border-bottom:3px solid var(--accent)!important}
+.piano .wk.middle-c .kl{color:var(--accent);font-weight:700}
+
+/* Oktav ayirici */
+.piano .wk.oct-start{border-left:2px solid rgba(201,169,110,.25)}
+
+/* group brackets above piano */
+.group-bar{display:flex;justify-content:center;padding:0 .3rem;gap:0;pointer-events:none}
+.gbar-item{text-align:center;font-size:.55rem;font-weight:600;letter-spacing:.04em;padding:2px 0}
+.gbar-2{color:var(--blue);border-bottom:2px solid var(--blue)}
+.gbar-3{color:var(--purple);border-bottom:2px solid var(--purple)}
+.gbar-gap{border-bottom:2px solid transparent}
+
+/* message bar */
+.msg-bar{text-align:center;padding:.4rem .8rem;font-size:.8rem;color:var(--text-dim);background:var(--surface);border-top:1px solid var(--border);min-height:30px;display:flex;align-items:center;justify-content:center;gap:.7rem}
+.msg-bar .nd{font-weight:700;color:var(--accent);font-size:.95rem;min-width:55px}
+.msg-bar .mt{color:var(--text-dim)}
+.msg-bar .mt.ok{color:var(--green)}.msg-bar .mt.er{color:var(--red)}.msg-bar .mt.inf{color:var(--blue)}
+
+/* ===== LESSON PANEL ===== */
+.lp{max-width:960px;margin:0 auto;padding:1.2rem 1.2rem 5rem}
+
+/* tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.8rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tb{padding:.7rem 1rem;border:none;background:transparent;color:var(--text-dim);font-family:inherit;font-size:.75rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.tb:hover{color:var(--text)}.tb.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+.tc{display:none}.tc.on{display:block}
+
+/* lesson elements */
+.lt{font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:.4rem}
+.ld{color:var(--text-dim);margin-bottom:1.8rem;font-size:.9rem;max-width:700px}
+
+.ib{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+.ib h3{font-size:.95rem;margin-bottom:.4rem;color:var(--accent-light)}
+.ib p,.ib li{font-size:.86rem;color:var(--text-dim);line-height:1.7}
+.ib ul{padding-left:1.1rem;margin-top:.3rem}.ib li{margin-bottom:.2rem}
+
+.ab{background:linear-gradient(135deg,var(--accent-dim),rgba(201,169,110,.02));border:1px solid rgba(201,169,110,.2);border-radius:10px;padding:1.1rem 1.3rem;margin:1rem 0}
+.ab .abl{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:600;margin-bottom:.25rem}
+.ab p{font-size:.86rem;color:var(--text-dim)}
+
+/* drill */
+.dr{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;margin:1rem 0}
+.dr-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;flex-wrap:wrap;gap:.5rem}
+.dr-h h4{font-size:.92rem;color:var(--accent-light)}
+.dr-b{padding:.35rem .9rem;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:5px;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.04em}
+.dr-b:hover{background:var(--accent);color:var(--bg)}.dr-b.active{background:var(--accent);color:var(--bg)}.dr-b.stop{background:var(--red);border-color:var(--red);color:#fff}
+.dr p{font-size:.85rem;color:var(--text-dim);margin-bottom:.5rem}
+
+.ns{display:flex;gap:.35rem;flex-wrap:wrap;margin:.6rem 0;align-items:center}
+.sn{width:40px;height:40px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.73rem;border:2px solid var(--border);background:var(--surface2);color:var(--text-dim);transition:all .2s}
+.sn.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);transform:scale(1.12);box-shadow:0 0 12px rgba(201,169,110,.2)}
+.sn.ok{border-color:var(--green);color:var(--green);background:var(--green-dim)}
+.sn.bad{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.1)}
+.sa{color:var(--text-dim);font-size:.6rem}
+
+/* visual note teaching blocks */
+.note-teach{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0}
+.nt-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;transition:all .3s;cursor:pointer}
+.nt-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.nt-card .nt-top{display:flex;align-items:center;gap:.8rem;margin-bottom:.5rem}
+.nt-card .nt-circle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0}
+.nt-card .nt-name{font-size:1rem;font-weight:600}
+.nt-card .nt-en{font-size:.75rem;color:var(--text-dim)}
+.nt-card .nt-desc{font-size:.82rem;color:var(--text-dim);line-height:1.6}
+.nt-card .nt-hint{font-size:.75rem;color:var(--accent);margin-top:.4rem;font-weight:500}
+
+/* visual piano diagram (small inline) */
+.mini-diagram{display:flex;gap:0;margin:1rem auto;justify-content:center;position:relative;height:70px}
+.md-w{width:28px;height:65px;background:#eee;border:1px solid #bbb;border-radius:0 0 3px 3px;position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-size:.55rem;font-weight:600;color:#888;margin-right:-1px}
+.md-w.active-d{background:var(--accent-light);color:#333;border-color:var(--accent)}
+.md-b{width:18px;height:42px;background:#222;border-radius:0 0 3px 3px;position:absolute;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:.45rem;color:#888;font-weight:600}
+.md-b.g2{box-shadow:0 2px 0 var(--blue)}.md-b.g3{box-shadow:0 2px 0 var(--purple)}
+.md-label-row{display:flex;justify-content:center;gap:0;margin-bottom:.15rem}
+.md-lbl{width:28px;text-align:center;font-size:.52rem;font-weight:600;margin-right:-1px}
+.md-lbl.c-blue{color:var(--blue)}.md-lbl.c-purp{color:var(--purple)}
+
+/* step-by-step teaching */
+.step{display:flex;gap:.8rem;margin:1rem 0;padding:1rem;background:var(--surface);border-radius:8px;border:1px solid var(--border)}
+.step-n{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem}
+.step-c h4{font-size:.92rem;margin-bottom:.2rem}.step-c p{font-size:.84rem;color:var(--text-dim)}
+
+/* song card */
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin:.7rem 0;display:flex;align-items:flex-start;gap:.8rem;transition:all .3s}
+.sc:hover{border-color:var(--accent)}
+.sl{flex-shrink:0;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;color:var(--bg)}
+.si h4{font-size:.88rem;margin-bottom:.1rem}.si .cmp{font-size:.72rem;color:var(--text-dim)}.si .why{font-size:.8rem;color:var(--text-dim);margin-top:.3rem;line-height:1.5}
+.sk{display:inline-block;font-size:.62rem;padding:.1rem .4rem;background:var(--accent-dim);border:1px solid rgba(201,169,110,.2);border-radius:100px;color:var(--accent);margin-top:.3rem;margin-right:.2rem}
+
+/* metronome */
+.mw{text-align:center;padding:1.5rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin:1rem 0}
+.m-bpm{font-family:'Playfair Display',serif;font-size:3rem;color:var(--accent)}
+.m-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim)}
+.m-ctrl{display:flex;align-items:center;justify-content:center;gap:.7rem;margin:.6rem 0}
+.m-b{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:1rem;cursor:pointer;transition:all .2s}
+.m-b:hover{border-color:var(--accent);color:var(--accent)}
+.m-go{padding:.5rem 2rem;background:var(--accent);border:none;border-radius:100px;color:var(--bg);font-weight:600;font-size:.82rem;cursor:pointer;font-family:inherit;margin-top:.5rem}
+.m-go:hover{background:var(--accent-light)}
+.bd{display:flex;justify-content:center;gap:8px;margin-top:.6rem}
+.bdd{width:11px;height:11px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);transition:all .08s}
+.bdd.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px rgba(201,169,110,.4)}
+
+/* progress */
+.pg-outer{background:var(--surface2);border-radius:100px;height:6px;overflow:hidden;margin:.3rem 0;cursor:pointer}
+.pg-inner{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-light));border-radius:100px;transition:width .4s}
+.pg-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-dim)}
+
+/* practice grid */
+.pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:280px;margin:.8rem auto}
+.pday{aspect-ratio:1;border-radius:3px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.pday:hover{border-color:var(--accent)}.pday.done{background:var(--accent);border-color:var(--accent)}
+.dlbl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:280px;margin:0 auto .2rem;text-align:center}
+.dlbl span{font-size:.55rem;color:var(--text-dim)}
+
+/* exp block */
+.eb{background:var(--surface2);border-radius:7px;padding:1rem;margin:.7rem 0;font-family:'JetBrains Mono',monospace;font-size:.76rem;letter-spacing:.07em;overflow-x:auto;border:1px solid var(--border);line-height:1.6;color:var(--text-dim)}
+.ebl{font-family:'Inter',sans-serif;font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.3rem;display:block;font-weight:600}
+
+/* responsive */
+@media(max-width:700px){
+.piano .wk{width:20px;height:110px;padding-bottom:2px}.piano .bk{width:13px;height:68px}.piano .bk.pressed{height:66px}
+.kl{font-size:.36rem}.bk .kl{font-size:.3rem}.kf{font-size:.4rem}.kk{font-size:.34rem}
+.p-controls{gap:.2rem;padding:.3rem .4rem}.cb{padding:.2rem .4rem;font-size:.6rem}
+.tb{padding:.5rem .6rem;font-size:.65rem}
+.note-teach{grid-template-columns:1fr}
+.md-w{width:22px;height:52px}.md-b{width:14px;height:34px}
+}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<!-- ============ PIANO ============ -->
+<div id="piano-area">
+<div class="p-controls">
+ <div style="display:flex;align-items:center;gap:.3rem">
+  <span class="clbl">Goster:</span>
+  <button class="cb on" id="btnN" onclick="togLbl('n')">Notalar</button>
+  <button class="cb" id="btnF" onclick="togLbl('f')">Parmak</button>
+  <button class="cb" id="btnK" onclick="togLbl('k')">Klavye</button>
+  <button class="cb" id="btnG" onclick="togLbl('g')">Gruplar</button>
+ </div>
+ <div class="cdiv"></div>
+ <div style="display:flex;align-items:center;gap:.3rem">
+  <span class="clbl">Oktav:</span>
+  <button class="cb" onclick="shOct(-1)">-</button>
+  <span style="font-size:.72rem;color:var(--text-dim);min-width:16px;text-align:center" id="octD">4</span>
+  <button class="cb" onclick="shOct(1)">+</button>
+ </div>
+ <div class="cdiv"></div>
+ <div class="sustain-ind"><div class="sdot" id="sDot"></div><span>Pedal(Space)</span></div>
+ <div class="cdiv"></div>
+ <div style="display:flex;align-items:center;gap:.3rem">
+  <span class="clbl">Nota:</span>
+  <button class="cb on" id="btnSolfej" onclick="setNotation('solfej')">Do Re Mi</button>
+  <button class="cb" id="btnLetter" onclick="setNotation('letter')">C D E</button>
+ </div>
+ <div class="cdiv"></div>
+ <div style="display:flex;align-items:center;gap:.3rem">
+  <span class="clbl">Ses:</span>
+  <button class="cb on" data-s="piano" onclick="setSnd('piano',this)">Piyano</button>
+  <button class="cb" data-s="soft" onclick="setSnd('soft',this)">Yumusak</button>
+ </div>
+</div>
+<div id="groupBar" class="group-bar" style="display:none"></div>
+<div class="piano-wrap"><div class="piano" id="piano"></div></div>
+<div class="msg-bar" id="msgBar">
+ <span class="nd" id="noteD">--</span>
+ <span class="mt" id="msgT">Tuslara tiklayarak veya klavyenle (ASDFGHJ) calabilirsin. Asagidaki derslerle ogrenmeye basla!</span>
+</div>
+</div>
+
+<!-- ============ LESSONS ============ -->
+<div class="lp">
+<div class="tabs">
+ <button class="tb on" onclick="showT('hos',this)">Hosgeldin</button>
+ <button class="tb" onclick="showT('nota1',this)">Notalari Tani</button>
+ <button class="tb" onclick="showT('nota2',this)">Nota Bulma</button>
+ <button class="tb" onclick="showT('nota3',this)">Nota Okuma</button>
+ <button class="tb" onclick="showT('parmak',this)">Parmaklar</button>
+ <button class="tb" onclick="showT('iki',this)">Iki El</button>
+ <button class="tb" onclick="showT('parca',this)">Parcalar</button>
+ <button class="tb" onclick="showT('exp',this)">Experience</button>
+ <button class="tb" onclick="showT('arac',this)">Araclar</button>
+</div>
+
+<!-- ============ HOSGELDIN ============ -->
+<div class="tc on" id="t-hos">
+<h2 class="lt">Piyano Rehberi</h2>
+<p class="ld">Hic piyano bilmeyen biri icin hazirlanmis, sifirdan Ludovico Einaudi'nin "Experience" parcasini calabilecek seviyeye goturecek interaktif rehber. Yukardaki piyano her zaman ekranin ustunde kalir - dersleri okurken aninda deneyebilirsin.</p>
+
+<div class="ab"><div class="abl">Nasil Calisir?</div><p>Asagidaki ders sekmelerini sirayla takip et. Her derste "Basla" butonuna tikla, piyanoda isiklanan tuslari cal. Dogru basarsan yesil, yanlis basarsan kirmizi yanar. Bilgisayar klavyenle de calabilirsin!</p></div>
+
+<div class="ib"><h3>Klavye Kisayollari (Turkce Q Klavye)</h3>
+<p><strong style="color:var(--accent)">A S D F G H J</strong> = Do Re Mi Fa Sol La Si (beyaz tuslar)</p>
+<p><strong style="color:var(--accent)">W E &nbsp; T Y U</strong> = Do# Re# &nbsp; Fa# Sol# La# (siyah tuslar)</p>
+<p><strong style="color:var(--accent)">K L Ş İ</strong> = Do Re Mi Fa (bir ust oktav) | <strong style="color:var(--accent)">O P Ğ</strong> = Do# Re# Fa# (ust oktav siyah)</p>
+<p><strong style="color:var(--accent)">Space</strong> = Sustain pedali | <strong style="color:var(--accent)">Z/X</strong> = Oktav asagi/yukari</p>
+</div>
+
+<div class="ib"><h3>Oturma Pozisyonu</h3>
+<ul>
+<li>Taburenin <strong>on kenarinda</strong> otur, arkaya yaslanma</li>
+<li>Dirsegin <strong>tus seviyesinde</strong> olmali</li>
+<li>Elini <strong>tenis topu tutar gibi</strong> kavis yap, parmak ucuyla cal</li>
+<li>Bilegi <strong>kirma</strong> - duz tut, omuzlari rahat birak</li>
+</ul>
+</div>
+
+<div class="ab"><div class="abl">Ilk Adim</div><p>Yukardaki piyanoda birkac tusa tikla, sesleri dinle. Sonra <strong>"Notalari Tani"</strong> sekmesine gec.</p></div>
+</div>
+
+<!-- ============ DERS: NOTALARI TANI ============ -->
+<div class="tc" id="t-nota1">
+<h2 class="lt">Notalari Tani</h2>
+<p class="ld">Piyanoda sadece 7 ana nota var. Bu 7 nota surekli tekrar eder - haftanin gunleri gibi. Siyah tuslar ise sana "harita" gorevi gorur.</p>
+
+<div class="ab"><div class="abl">En Onemli Kural</div>
+<p><strong>Siyah tuslar sana yol gosterir!</strong> Siyah tuslar hep <span style="color:var(--blue);font-weight:600">2'li</span> ve <span style="color:var(--purple);font-weight:600">3'lu</span> gruplar halinde dizilmistir. Bu kalip piyanonun HER YERINDE aynidir. Yukardaki piyanoda <strong>"Gruplar"</strong> butonuna tikla ve bak!</p>
+</div>
+
+<div class="ib"><h3>Siyah Tus Gruplari</h3>
+<p>Piyanoya bak. Siyah tuslarin dizilisini incele:</p>
+<ul>
+<li><strong style="color:var(--blue)">2'li Grup:</strong> Yanyana duran 2 siyah tus (Do#-Re#)</li>
+<li><strong style="color:var(--purple)">3'lu Grup:</strong> Yanyana duran 3 siyah tus (Fa#-Sol#-La#)</li>
+<li>Bu kalip surekli tekrar eder: 2'li, 3'lu, 2'li, 3'lu...</li>
+<li>Bu gruplari gordugun anda hangi beyaz tusun nerede oldugunu bilirsin!</li>
+</ul>
+</div>
+
+<div class="dr" id="drill-groups">
+<div class="dr-h"><h4>Alistirma: Grupları Kesfet</h4><button class="dr-b" onclick="startD('groups')">Basla</button></div>
+<p>Once bir 2'li siyah tus grubundaki iki siyah tusa tikla, sonra bir 3'lu gruptaki uc siyah tusa tikla. Piyanodaki kalipla taniis!</p>
+<div class="ns" id="seq-groups"></div>
+</div>
+
+<h3 style="margin:2rem 0 .8rem;font-family:'Playfair Display',serif;font-size:1.3rem">7 Nota - Tek Tek Taniyalim</h3>
+
+<div class="note-teach">
+
+<div class="nt-card" onclick="hlKey('C4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--blue);color:#fff">Do</div>
+  <div><div class="nt-name">Do (C)</div><div class="nt-en">1. Nota - Her Seyin Baslangici</div></div>
+ </div>
+ <div class="nt-desc"><strong>2'li siyah grubun hemen SOLUNDAKI</strong> beyaz tus. Piyanodaki en onemli referans noktasi. Her sey Do'dan baslar. Piyanonun tam ortasindaki Do'ya "Orta Do" (C4) denir - burasi senin "evin".</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+<div class="nt-card" onclick="hlKey('D4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--blue);color:#fff">Re</div>
+  <div><div class="nt-name">Re (D)</div><div class="nt-en">2. Nota - Ikinin Arasinda</div></div>
+ </div>
+ <div class="nt-desc"><strong>2'li siyah grubun TAM ORTASINDAKI</strong> beyaz tus. 2 siyah tusun arasina sikismis gibi duruyor. Bulmasi en kolay nota - 2'li grubun ortasi!</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+<div class="nt-card" onclick="hlKey('E4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--blue);color:#fff">Mi</div>
+  <div><div class="nt-name">Mi (E)</div><div class="nt-en">3. Nota - Ikinin Saginda</div></div>
+ </div>
+ <div class="nt-desc"><strong>2'li siyah grubun hemen SAGINDAKI</strong> beyaz tus. Do-Re-Mi uclüsu 2'li siyah grubun etrafinda yer alir. Sol, orta, sag = Do, Re, Mi. Bu 3'u aklinda tut!</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+<div class="nt-card" onclick="hlKey('F4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--purple);color:#fff">Fa</div>
+  <div><div class="nt-name">Fa (F)</div><div class="nt-en">4. Nota - Ucun Solunda</div></div>
+ </div>
+ <div class="nt-desc"><strong>3'lu siyah grubun hemen SOLUNDAKI</strong> beyaz tus. Simdi 3'lu gruba gecis yaptik. Ayni mantik: 3'lu grubun solundaki ilk beyaz tus = Fa.</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+<div class="nt-card" onclick="hlKey('G4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--purple);color:#fff">Sol</div>
+  <div><div class="nt-name">Sol (G)</div><div class="nt-en">5. Nota - Ucun Arasinda (1-2)</div></div>
+ </div>
+ <div class="nt-desc"><strong>3'lu siyah grubun 1. ve 2. siyah tusu arasindaki</strong> beyaz tus. 3'lu grubun ilk araligi.</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+<div class="nt-card" onclick="hlKey('A4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--purple);color:#fff">La</div>
+  <div><div class="nt-name">La (A)</div><div class="nt-en">6. Nota - Ucun Arasinda (2-3)</div></div>
+ </div>
+ <div class="nt-desc"><strong>3'lu siyah grubun 2. ve 3. siyah tusu arasindaki</strong> beyaz tus. 3'lu grubun ikinci araligi. La ayni zamanda akorlama standardi: La = 440 Hz.</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+<div class="nt-card" onclick="hlKey('B4')">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--purple);color:#fff">Si</div>
+  <div><div class="nt-name">Si (B)</div><div class="nt-en">7. Nota - Ucun Saginda</div></div>
+ </div>
+ <div class="nt-desc"><strong>3'lu siyah grubun hemen SAGINDAKI</strong> beyaz tus. Son nota! Si'den sonra tekrar Do baslar (bir tiz hali). Boylece dongu tamamlanir.</div>
+ <div class="nt-hint">Tikla &rarr; piyanoda isiklansin</div>
+</div>
+
+</div>
+
+<div class="ab" style="margin-top:1.5rem"><div class="abl">Ozet Formul</div>
+<p><strong style="color:var(--blue)">2'li siyah grup:</strong> Solunda <strong>Do</strong>, ortasinda <strong>Re</strong>, saginda <strong>Mi</strong><br>
+<strong style="color:var(--purple)">3'lu siyah grup:</strong> Solunda <strong>Fa</strong>, 1-2 arasi <strong>Sol</strong>, 2-3 arasi <strong>La</strong>, saginda <strong>Si</strong><br>
+Bu formulu ezberle. Piyanonun HER YERINDE gecerli!</p>
+</div>
+
+<div class="dr" id="drill-findAll7">
+<div class="dr-h"><h4>Alistirma: 7 Notayi Sirayla Bul</h4><button class="dr-b" onclick="startD('findAll7')">Basla</button></div>
+<p>Sana bir nota ismi soyluyorum, piyanoda o tusu bul ve tikla. 7 notanin hepsini sirayla bulacaksin.</p>
+<div class="ns" id="seq-findAll7"></div>
+</div>
+
+<div class="ib" style="margin-top:1.5rem"><h3>Siyah Tuslar (Diyezler)</h3>
+<p>Siyah tuslar, iki beyaz tusun arasindaki sestir. Simdilik isimlerini bilmen yeter:</p>
+<ul>
+<li><strong>Do# (C#):</strong> Do ile Re arasindaki siyah tus</li>
+<li><strong>Re# (D#):</strong> Re ile Mi arasindaki siyah tus</li>
+<li><strong>Fa# (F#):</strong> Fa ile Sol arasindaki siyah tus - <em>Experience'da cok kullanilir!</em></li>
+<li><strong>Sol# (G#):</strong> Sol ile La arasindaki siyah tus</li>
+<li><strong>La# (A#):</strong> La ile Si arasindaki siyah tus</li>
+</ul>
+<p style="margin-top:.5rem">Mi ile Fa arasi ve Si ile Do arasi siyah tus <strong>YOKTUR</strong>. Cunku bu notalar zaten birbirine cok yakindir (yari ses araligi).</p>
+</div>
+
+<div class="dr" id="drill-sharps">
+<div class="dr-h"><h4>Alistirma: Siyah Tuslari Bul</h4><button class="dr-b" onclick="startD('sharps')">Basla</button></div>
+<p>Sana bir diyez nota soyluyorum, piyanoda dogru siyah tusu bul!</p>
+<div class="ns" id="seq-sharps"></div>
+</div>
+</div>
+
+<!-- ============ DERS: NOTA BULMA ============ -->
+<div class="tc" id="t-nota2">
+<h2 class="lt">Nota Bulma Alistirmalari</h2>
+<p class="ld">Notalarin yerini gercekten ezberlemenin tek yolu: tekrar tekrar bulmak. Iste farkli zorluk seviyelerinde alistirmalar.</p>
+
+<div class="ab"><div class="abl">Hedef</div><p>Her notayi 2 saniye icinde bulabilmen lazim. Basa once surat olmadan dogru bul, sonra hizini artir. 10 kere hatasiz yaparsan o seviyeyi gectin demektir!</p></div>
+
+<div class="dr" id="drill-scaleUp">
+<div class="dr-h"><h4>Kolay: Do'dan Do'ya Gam</h4><button class="dr-b" onclick="startD('scaleUp')">Basla</button></div>
+<p>Do Re Mi Fa Sol La Si Do - sirayla cal. En temel alistirma.</p>
+<div class="ns" id="seq-scaleUp"></div>
+</div>
+
+<div class="dr" id="drill-scaleDown">
+<div class="dr-h"><h4>Kolay: Ters Gam</h4><button class="dr-b" onclick="startD('scaleDown')">Basla</button></div>
+<p>Do Si La Sol Fa Mi Re Do - simdi geri gel!</p>
+<div class="ns" id="seq-scaleDown"></div>
+</div>
+
+<div class="dr" id="drill-skipUp">
+<div class="dr-h"><h4>Orta: Atlayarak Yukari</h4><button class="dr-b" onclick="startD('skipUp')">Basla</button></div>
+<p>Do Mi Sol Si Re Fa La - bir nota atlayarak. Bu beynini zorlar!</p>
+<div class="ns" id="seq-skipUp"></div>
+</div>
+
+<div class="dr" id="drill-random7">
+<div class="dr-h"><h4>Orta: Rastgele 10 Nota</h4><button class="dr-b" onclick="startD('random7')">Basla</button></div>
+<p>Rastgele notalar! Hangisini soylersem onu bul. Gercek sinav budur.</p>
+<div class="ns" id="seq-random7"></div>
+</div>
+
+<div class="dr" id="drill-random12">
+<div class="dr-h"><h4>Zor: Siyah Tuslar Dahil Rastgele</h4><button class="dr-b" onclick="startD('random12')">Basla</button></div>
+<p>Beyaz ve siyah tus karisik! Hem diyezleri hem dogal notalari bul.</p>
+<div class="ns" id="seq-random12"></div>
+</div>
+
+<div class="dr" id="drill-speed">
+<div class="dr-h"><h4>Hiz Testi: 15 Nota Yaris!</h4><button class="dr-b" onclick="startD('speed')">Basla</button></div>
+<p>15 rastgele nota - ne kadar hizli bulabilirsin? Suren olculecek!</p>
+<div class="ns" id="seq-speed"></div>
+<div id="stats-speed" style="font-size:.8rem;color:var(--text-dim);margin-top:.5rem"></div>
+</div>
+
+<div class="dr" id="drill-octave">
+<div class="dr-h"><h4>Ileri: Farkli Oktavlarda Nota Bul</h4><button class="dr-b" onclick="startD('octave')">Basla</button></div>
+<p>Ayni nota farkli oktavlarda! Do3 ile Do5 farkli yerler - dogru oktavi bul.</p>
+<div class="ns" id="seq-octave"></div>
+</div>
+</div>
+
+<!-- ============ DERS: NOTA OKUMA ============ -->
+<div class="tc" id="t-nota3">
+<h2 class="lt">Nota Sureleri ve Ritim</h2>
+<p class="ld">Her nota farkli uzunlukta calinabilir. Ritim = hangi notanin ne kadar surecegi.</p>
+
+<div class="ab"><div class="abl">Basit Benzetme</div>
+<p>Nota surelerini yuruyus hizina benzetebilirsin. Birlik nota = kaplumbaga (4 adim boyunca ayni yerde). Dortluk nota = normal yuruyen insan (her adimda bir nota). Sekizlik nota = kosuyor (her adimda iki nota).</p>
+</div>
+
+<div class="note-teach">
+<div class="nt-card">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--surface3);color:var(--text);font-size:1.5rem">&#119133;</div>
+  <div><div class="nt-name">Birlik Nota</div><div class="nt-en">4 vurus - En uzun</div></div>
+ </div>
+ <div class="nt-desc">Tusu bas ve 4 kere ayagini yere vur. "Dooooooooo" diye say. Parcalarin sonunda kullanilir.</div>
+</div>
+
+<div class="nt-card">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--surface3);color:var(--text);font-size:1.5rem">&#119134;</div>
+  <div><div class="nt-name">Ikilik Nota</div><div class="nt-en">2 vurus</div></div>
+ </div>
+ <div class="nt-desc">Tusu bas ve 2 kere ayagini vur. "Doooo" diye say. Experience'da melodinin cogu ikilik notalardan olusur.</div>
+</div>
+
+<div class="nt-card">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--surface3);color:var(--text);font-size:1.5rem">&#9833;</div>
+  <div><div class="nt-name">Dortluk Nota</div><div class="nt-en">1 vurus - En yaygin</div></div>
+ </div>
+ <div class="nt-desc">Her ayak vurusunda bir nota. En sik kullanilan nota suresi. "Do" diye say, kisa ve net.</div>
+</div>
+
+<div class="nt-card">
+ <div class="nt-top">
+  <div class="nt-circle" style="background:var(--surface3);color:var(--text);font-size:1.5rem">&#9834;</div>
+  <div><div class="nt-name">Sekizlik Nota</div><div class="nt-en">1/2 vurus - Hizli</div></div>
+ </div>
+ <div class="nt-desc">1 ayak vurusu icinde 2 nota sigar. "Do-Re" der gibi hizli. Experience'in sol el kalibindaki kirik akorlar sekizlik notalardir.</div>
+</div>
+</div>
+
+<div class="ib" style="margin-top:1.5rem"><h3>4/4 Olcu</h3>
+<p>Experience <strong>4/4 olcusunde</strong> yazilmistir. Bu su demek:</p>
+<ul>
+<li>Her olcude <strong>4 vurus</strong> var</li>
+<li>Her vurus bir <strong>dortluk nota</strong> uzunlugunda</li>
+<li>Metronom 4 kere tiklar = 1 olcu biter</li>
+<li>Yeni olcunun ilk vurusu biraz daha guclu calinir (VURGU)</li>
+</ul>
+<p style="margin-top:.5rem">Araclar sekmesindeki metronomu ac ve 4'er 4'er saymayi dene. Metronom sana ritmi ogretir!</p>
+</div>
+
+<div class="dr" id="drill-rhythm1">
+<div class="dr-h"><h4>Alistirma: Ritimle Cal</h4><button class="dr-b" onclick="startD('rhythm1')">Basla</button></div>
+<p>Metronom ile birlikte! Her tik sesinde bir nota cal. Metronom otomatik baslar (60 BPM).</p>
+<div class="ns" id="seq-rhythm1"></div>
+</div>
+</div>
+
+<!-- ============ DERS: PARMAKLAR ============ -->
+<div class="tc" id="t-parmak">
+<h2 class="lt">Parmak Numaralari</h2>
+<p class="ld">Her parmagin bir numarasi var. Piyanoda "Parmak" butonuna tikla, numaralari gor.</p>
+
+<div class="ib"><h3>Numaralar</h3>
+<ul>
+<li><strong>1 = Basparmak:</strong> En guclu. Alttan gecis yapar.</li>
+<li><strong>2 = Isaret:</strong> En bagimsiz. Siyah tuslara rahat.</li>
+<li><strong>3 = Orta:</strong> En uzun. Merkez.</li>
+<li><strong>4 = Yuzuk:</strong> EN ZAYIF! Ekstra calisma sart.</li>
+<li><strong>5 = Serce:</strong> Kucuk ama akorlarda onemli.</li>
+</ul>
+</div>
+
+<div class="dr" id="drill-5f">
+<div class="dr-h"><h4>5 Parmak Egzersizi (Sag El)</h4><button class="dr-b" onclick="startD('5f')">Basla</button></div>
+<p>Do(1) Re(2) Mi(3) Fa(4) Sol(5) Fa(4) Mi(3) Re(2) Do(1)</p>
+<div class="ns" id="seq-5f"></div>
+</div>
+
+<div class="dr" id="drill-5fl">
+<div class="dr-h"><h4>5 Parmak Egzersizi (Sol El)</h4><button class="dr-b" onclick="startD('5fl')">Basla</button></div>
+<p>Do(5) Re(4) Mi(3) Fa(2) Sol(1) Fa(2) Mi(3) Re(4) Do(5)</p>
+<div class="ns" id="seq-5fl"></div>
+</div>
+
+<div class="dr" id="drill-gam">
+<div class="dr-h"><h4>Tam Gam (Basparmak Gecisi)</h4><button class="dr-b" onclick="startD('gam')">Basla</button></div>
+<p>Do(1) Re(2) Mi(3) Fa(1*) Sol(2) La(3) Si(4) Do(5) - basparmak Mi'den sonra alttan gecer!</p>
+<div class="ns" id="seq-gam"></div>
+</div>
+</div>
+
+<!-- ============ DERS: IKI EL ============ -->
+<div class="tc" id="t-iki">
+<h2 class="lt">Iki El ve Akorlar</h2>
+<p class="ld">En zor esik. Iki elin farkli seyler yapmasi beyni yorar. Cok yavas basla!</p>
+
+<div class="dr" id="drill-ost">
+<div class="dr-h"><h4>Sol El Ostinato: Do-Sol Gidip Gel</h4><button class="dr-b" onclick="startD('ost')">Basla</button></div>
+<p>Sol el Do ve Sol arasinda gidip gelecek. Bunu dusunmeden yapabilene kadar tekrar et!</p>
+<div class="ns" id="seq-ost"></div>
+</div>
+
+<div class="dr" id="drill-chordC">
+<div class="dr-h"><h4>Do Major Akor (Do+Mi+Sol)</h4><button class="dr-b" onclick="startD('chordC')">Basla</button></div>
+<p>3 tusu AYNI ANDA bas! Isiklanan 3 tusu gor ve hepsine birlikte bas.</p>
+<div class="ns" id="seq-chordC"></div>
+</div>
+
+<div class="dr" id="drill-arp">
+<div class="dr-h"><h4>Kirik Akor (Arpej)</h4><button class="dr-b" onclick="startD('arp')">Basla</button></div>
+<p>Do-Mi-Sol-Do tek tek. Experience'in sol eli bu mantikla caliyor!</p>
+<div class="ns" id="seq-arp"></div>
+</div>
+</div>
+
+<!-- ============ PARCALAR ============ -->
+<div class="tc" id="t-parca">
+<h2 class="lt">Ogrenme Yolu - Parcalar</h2>
+<p class="ld">Kolaydan zora, her biri yeni bir sey ogretir.</p>
+
+<h3 style="color:var(--green);margin:1rem 0 .6rem">Seviye 1 - Tek El</h3>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1A</div><div class="si"><h4>Jingle Bells</h4><div class="cmp">Geleneksel</div><div class="why">Sadece beyaz tuslar. 3 nota ile baslar (Mi-Mi-Mi). Tekrar eden kaliplar kolay ezberlenir.</div><div class="sk">Tek el</div><div class="sk">Beyaz tuslar</div></div></div>
+<div class="dr" id="drill-jb">
+<div class="dr-h"><h4>Jingle Bells Cal!</h4><button class="dr-b" onclick="startD('jb')">Basla</button></div>
+<div class="ns" id="seq-jb"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1B</div><div class="si"><h4>Ode to Joy</h4><div class="cmp">Beethoven</div><div class="why">5 nota, duzgun ritim. "Ben Beethoven caliyorum!" diyebilirsin.</div><div class="sk">5 nota</div><div class="sk">Duzgun ritim</div></div></div>
+<div class="dr" id="drill-ode">
+<div class="dr-h"><h4>Ode to Joy Cal!</h4><button class="dr-b" onclick="startD('ode')">Basla</button></div>
+<div class="ns" id="seq-ode"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1C</div><div class="si"><h4>Twinkle Twinkle Little Star</h4><div class="cmp">Mozart (cocukken duzenledi!)</div><div class="why">6 nota kullanir (Do-La arasi). Nota atlama ogretir - yanyana olmayan tuslara basmak.</div><div class="sk">Nota atlama</div><div class="sk">6 nota</div></div></div>
+<div class="dr" id="drill-twinkle">
+<div class="dr-h"><h4>Twinkle Twinkle Cal!</h4><button class="dr-b" onclick="startD('twinkle')">Basla</button></div>
+<div class="ns" id="seq-twinkle"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1D</div><div class="si"><h4>Mary Had a Little Lamb</h4><div class="cmp">Geleneksel</div><div class="why">Sadece 3 nota! (Mi-Re-Do) En basit melodi. Ilk parcam diyebilecegin en kolay sarkii.</div><div class="sk">3 nota</div><div class="sk">En kolay</div></div></div>
+<div class="dr" id="drill-mary">
+<div class="dr-h"><h4>Mary Had a Little Lamb Cal!</h4><button class="dr-b" onclick="startD('mary')">Basla</button></div>
+<div class="ns" id="seq-mary"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1E</div><div class="si"><h4>Happy Birthday</h4><div class="cmp">Geleneksel</div><div class="why">Herkesin bildigi melodi. Nota tekrarlari ve atlamalari bir arada. Dogum gunlerinde calabilirsin!</div><div class="sk">Tekrar + atlama</div><div class="sk">Populer</div></div></div>
+<div class="dr" id="drill-hbd">
+<div class="dr-h"><h4>Happy Birthday Cal!</h4><button class="dr-b" onclick="startD('hbd')">Basla</button></div>
+<div class="ns" id="seq-hbd"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1F</div><div class="si"><h4>Can Can</h4><div class="cmp">Offenbach</div><div class="why">Hizli ve eglenceli! Parmak hizini gelistirir. Tekrar eden kaliplar sayesinde kolay ogrenilir.</div><div class="sk">Hiz calismasi</div><div class="sk">Eglenceli</div></div></div>
+<div class="dr" id="drill-cancan">
+<div class="dr-h"><h4>Can Can Cal!</h4><button class="dr-b" onclick="startD('cancan')">Basla</button></div>
+<div class="ns" id="seq-cancan"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1G</div><div class="si"><h4>Fur Elise (Giris Melodisi)</h4><div class="cmp">Beethoven</div><div class="why">Dunyanin en unlu piyano melodisi! Sadece ilk 8 nota - siyah tus (Mi-Re#) iceriyor, ilk diyez deneyimin.</div><div class="sk">Ilk siyah tus</div><div class="sk">Klasik</div></div></div>
+<div class="dr" id="drill-elise">
+<div class="dr-h"><h4>Fur Elise (Giris) Cal!</h4><button class="dr-b" onclick="startD('elise')">Basla</button></div>
+<div class="ns" id="seq-elise"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--green)">1H</div><div class="si"><h4>Sahilde Aksam (Turk Marsi Temasi)</h4><div class="cmp">Mozart - Rondo Alla Turca</div><div class="why">Turk Marsinin en bilinen temasi. Hizli parmak hareketleri ve tekrar eden kaliplar. Siyah tus iceriyor.</div><div class="sk">Hizli parmak</div><div class="sk">Siyah tus</div></div></div>
+<div class="dr" id="drill-turk">
+<div class="dr-h"><h4>Turk Marsi Temasi Cal!</h4><button class="dr-b" onclick="startD('turk')">Basla</button></div>
+<div class="ns" id="seq-turk"></div>
+</div>
+
+<h3 style="color:var(--blue);margin:1.5rem 0 .6rem">Seviye 2 - Iki El</h3>
+
+<div class="sc"><div class="sl" style="background:var(--blue)">2A</div><div class="si"><h4>Hallelujah</h4><div class="cmp">Leonard Cohen</div><div class="why">Sol el basit bas notalari, sag el melodi. Iki el koordinasyonuna en guzel giris.</div><div class="sk">Iki el</div><div class="sk">Yavas tempo</div></div></div>
+<div class="ib" style="margin:.5rem 0"><h3>Sag El Melodisi</h3><p>Once sag eli ayri ogrenr. Melodi basit ve yavas.</p></div>
+<div class="dr" id="drill-hallR">
+<div class="dr-h"><h4>Hallelujah - Sag El</h4><button class="dr-b" onclick="startD('hallR')">Basla</button></div>
+<div class="ns" id="seq-hallR"></div>
+</div>
+<div class="ib" style="margin:.5rem 0"><h3>Sol El Bas Notalari</h3><p>Sol el sadece tek tek bas notalari basar. Bunu otomatik yapabilene kadar tekrar et.</p></div>
+<div class="dr" id="drill-hallL">
+<div class="dr-h"><h4>Hallelujah - Sol El</h4><button class="dr-b" onclick="startD('hallL')">Basla</button></div>
+<div class="ns" id="seq-hallL"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--blue)">2B</div><div class="si"><h4>River Flows in You</h4><div class="cmp">Yiruma</div><div class="why">Sol el tekrar eden kalip (ostinato), sag el melodi. Experience ile ayni mantik!</div><div class="sk">Ostinato</div><div class="sk">Pedal giris</div></div></div>
+<div class="ib" style="margin:.5rem 0"><h3>Sag El Melodisi</h3><p>Duygusal, yavas melodi. Pedal (Space) kullanmayi dene!</p></div>
+<div class="dr" id="drill-riverR">
+<div class="dr-h"><h4>River Flows in You - Sag El</h4><button class="dr-b" onclick="startD('riverR')">Basla</button></div>
+<div class="ns" id="seq-riverR"></div>
+</div>
+<div class="ib" style="margin:.5rem 0"><h3>Sol El Ostinato</h3><p>Sol el surekli ayni kalibi tekrar eder. Buna "ostinato" denir. Gozlerini kapatip calabilene kadar tekrar!</p></div>
+<div class="dr" id="drill-riverL">
+<div class="dr-h"><h4>River Flows in You - Sol El</h4><button class="dr-b" onclick="startD('riverL')">Basla</button></div>
+<div class="ns" id="seq-riverL"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--blue)">2C</div><div class="si"><h4>Amelie (Comptine d'un autre ete)</h4><div class="cmp">Yann Tiersen</div><div class="why">Sol el 4 notalik tekrar kalip (Mi-Si-Do-Si). Sol eli "otomatik pilota" almayi ogretir. Pedal onemli!</div><div class="sk">Otomatik pilot</div><div class="sk">Pedal</div></div></div>
+<div class="ib" style="margin:.5rem 0"><h3>Sag El Melodisi</h3><p>Amelie filminin ikonik melodisi. Hafif ve seker gibi.</p></div>
+<div class="dr" id="drill-amelieR">
+<div class="dr-h"><h4>Amelie - Sag El</h4><button class="dr-b" onclick="startD('amelieR')">Basla</button></div>
+<div class="ns" id="seq-amelieR"></div>
+</div>
+<div class="ib" style="margin:.5rem 0"><h3>Sol El Ostinato</h3><p>Mi-Si-Do-Si kalibini surekli tekrar. Bu kalibi dusunmeden yapabilmelisin!</p></div>
+<div class="dr" id="drill-amelieL">
+<div class="dr-h"><h4>Amelie - Sol El</h4><button class="dr-b" onclick="startD('amelieL')">Basla</button></div>
+<div class="ns" id="seq-amelieL"></div>
+</div>
+
+<h3 style="color:var(--purple);margin:1.5rem 0 .6rem">Seviye 3 - Experience Hazirlik</h3>
+
+<div class="sc" style="border-color:var(--purple)"><div class="sl" style="background:var(--purple)">3A</div><div class="si"><h4>Nuvole Bianche</h4><div class="cmp">Ludovico Einaudi</div><div class="why"><strong>EN ONEMLI PARCA!</strong> Experience'in kucuk kardesi. Ayni besteci, benzer tarz. Sol elde kirik akorlar, sag elde duygusal melodi. Bunu calarsan Experience'in yapisini anlamis olursun.</div><div class="sk">Einaudi</div><div class="sk">Kirik akor</div><div class="sk">Experience hazirlik</div></div></div>
+<div class="ib" style="margin:.5rem 0"><h3>Sag El Melodisi</h3><p>Yavas, duygusal melodi. Notalar uzun - pedal ile birlikte cal. Experience'in melodisine cok benzer.</p></div>
+<div class="dr" id="drill-nuvR">
+<div class="dr-h"><h4>Nuvole Bianche - Sag El</h4><button class="dr-b" onclick="startD('nuvR')">Basla</button></div>
+<div class="ns" id="seq-nuvR"></div>
+</div>
+<div class="ib" style="margin:.5rem 0"><h3>Sol El Kirik Akor</h3><p>Sol el kirik akor kalibini tekrar eder. Experience'da da ayni mantik! Bu kalibi ezberlersen Experience'in yarisi tamam.</p></div>
+<div class="dr" id="drill-nuvL">
+<div class="dr-h"><h4>Nuvole Bianche - Sol El</h4><button class="dr-b" onclick="startD('nuvL')">Basla</button></div>
+<div class="ns" id="seq-nuvL"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--purple)">3B</div><div class="si"><h4>Una Mattina</h4><div class="cmp">Ludovico Einaudi</div><div class="why">Intouchables filminden. Nuvole Bianche'ye benzer, bazi bolumlerde daha hizli. Hiz kontrolu ogretir.</div><div class="sk">Hiz kontrolu</div><div class="sk">Film muzigi</div></div></div>
+<div class="ib" style="margin:.5rem 0"><h3>Sag El Melodisi</h3><p>Sakin baslayip hizlanan melodi. Dinamik degisimi onemli.</p></div>
+<div class="dr" id="drill-matR">
+<div class="dr-h"><h4>Una Mattina - Sag El</h4><button class="dr-b" onclick="startD('matR')">Basla</button></div>
+<div class="ns" id="seq-matR"></div>
+</div>
+<div class="ib" style="margin:.5rem 0"><h3>Sol El Kalibi</h3><p>Tekrar eden kirik akor - Einaudi'nin imza tarzi.</p></div>
+<div class="dr" id="drill-matL">
+<div class="dr-h"><h4>Una Mattina - Sol El</h4><button class="dr-b" onclick="startD('matL')">Basla</button></div>
+<div class="ns" id="seq-matL"></div>
+</div>
+
+<div class="sc"><div class="sl" style="background:var(--purple)">3C</div><div class="si"><h4>I Giorni</h4><div class="cmp">Ludovico Einaudi</div><div class="why">Experience ile AYNI tonalitede (Re Major). Sol el kaliplari neredeyse ayni. Experience'in provasi!</div><div class="sk">Ayni tonalite</div><div class="sk">Prova</div></div></div>
+<div class="ib" style="margin:.5rem 0"><h3>Sag El Melodisi</h3><p>Re Major tonalitesinde - Experience ile ayni tuslar!</p></div>
+<div class="dr" id="drill-giorR">
+<div class="dr-h"><h4>I Giorni - Sag El</h4><button class="dr-b" onclick="startD('giorR')">Basla</button></div>
+<div class="ns" id="seq-giorR"></div>
+</div>
+<div class="ib" style="margin:.5rem 0"><h3>Sol El Kalibi</h3><p>Experience'in sol eline cok benzer. Bunu calabilirsen Experience'in sol elini de calabilirsin!</p></div>
+<div class="dr" id="drill-giorL">
+<div class="dr-h"><h4>I Giorni - Sol El</h4><button class="dr-b" onclick="startD('giorL')">Basla</button></div>
+<div class="ns" id="seq-giorL"></div>
+</div>
+</div>
+
+<!-- ============ EXPERIENCE ============ -->
+<div class="tc" id="t-exp">
+<h2 class="lt">Experience - Detayli Analiz</h2>
+<p class="ld">Nihai hedef. Tonalite: Re Major. Tempo: 60-70 BPM. 4 akor surekli tekrar eder.</p>
+
+<div class="ab"><div class="abl">4 Akor</div><p><strong>Re Major &rarr; La Major &rarr; Si minor &rarr; Sol Major</strong> - tum parca boyunca bu tekrar eder.</p></div>
+
+<div class="dr" id="drill-expL">
+<div class="dr-h"><h4>Sol El Kalibi</h4><button class="dr-b" onclick="startD('expL')">Basla</button></div>
+<p>Re-La-Re-Fa# - Experience sol el ostinato temelini ogrenr!</p>
+<div class="ns" id="seq-expL"></div>
+</div>
+
+<div class="dr" id="drill-expM">
+<div class="dr-h"><h4>Sag El Melodisi</h4><button class="dr-b" onclick="startD('expM')">Basla</button></div>
+<p>Fa#-Sol-La-Fa#-Mi-Re - yavas ve duygulu cal, pedal kullan (Space)!</p>
+<div class="ns" id="seq-expM"></div>
+</div>
+
+<div class="ib"><h3>Calisma Stratejisi</h3>
+<ul>
+<li><strong>1)</strong> Sol eli ayri calis (3-5 gun). Gozlerin kapali calabilecek kadar.</li>
+<li><strong>2)</strong> Sag eli ayri calis (3-5 gun). Bolum bolum.</li>
+<li><strong>3)</strong> Iki eli 40 BPM'de birlestir. Sadece 4 olcu!</li>
+<li><strong>4)</strong> Pedal ekle. Tekrar yavasla!</li>
+<li><strong>5)</strong> Tempoyu 60-65 BPM'e cikar. Duygu ekle.</li>
+</ul>
+</div>
+</div>
+
+<!-- ============ ARACLAR ============ -->
+<div class="tc" id="t-arac">
+<h2 class="lt">Araclar</h2>
+
+<div class="mw">
+ <div class="m-bpm" id="bpmD">60</div>
+ <div class="m-lbl">BPM</div>
+ <div class="m-ctrl">
+  <button class="m-b" onclick="chBPM(-5)">-</button>
+  <input type="range" id="bpmS" min="40" max="180" value="60" style="width:160px;accent-color:var(--accent)" oninput="sBPM(this.value)">
+  <button class="m-b" onclick="chBPM(5)">+</button>
+ </div>
+ <div class="bd"><div class="bdd" data-b="0"></div><div class="bdd" data-b="1"></div><div class="bdd" data-b="2"></div><div class="bdd" data-b="3"></div></div>
+ <button class="m-go" id="mBtn" onclick="togMetro()">Basla</button>
+</div>
+
+<h3 style="margin:1.5rem 0 .6rem">Pratik Takibi</h3>
+<div class="dlbl"><span>Pzt</span><span>Sal</span><span>Car</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+<div class="pgrid" id="pGrid"></div>
+
+<h3 style="margin:1.5rem 0 .6rem">Ilerleme (tiklayarak guncelle)</h3>
+<div style="margin-bottom:.8rem"><div class="pg-l"><span>Nota Bilgisi</span><span id="p1">0%</span></div><div class="pg-outer"><div class="pg-inner" id="b1" style="width:0%"></div></div></div>
+<div style="margin-bottom:.8rem"><div class="pg-l"><span>Parmak Teknigi</span><span id="p2">0%</span></div><div class="pg-outer"><div class="pg-inner" id="b2" style="width:0%"></div></div></div>
+<div style="margin-bottom:.8rem"><div class="pg-l"><span>Iki El</span><span id="p3">0%</span></div><div class="pg-outer"><div class="pg-inner" id="b3" style="width:0%"></div></div></div>
+<div style="margin-bottom:.8rem"><div class="pg-l"><span>Nuvole Bianche</span><span id="p4">0%</span></div><div class="pg-outer"><div class="pg-inner" id="b4" style="width:0%"></div></div></div>
+<div style="margin-bottom:.8rem"><div class="pg-l"><span>Experience</span><span id="p5">0%</span></div><div class="pg-outer"><div class="pg-inner" id="b5" style="width:0%"></div></div></div>
+</div>
+
+</div><!-- end lesson panel -->
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+// ===== CONSTANTS =====
+const SOLFEJ={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
+const SOLFEJ_S={'C#':'Do#','D#':'Re#','F#':'Fa#','G#':'Sol#','A#':'La#'};
+const LETTER={C:'C',D:'D',E:'E',F:'F',G:'G',A:'A',B:'B'};
+const LETTER_S={'C#':'C#','D#':'D#','F#':'F#','G#':'G#','A#':'A#'};
+// Active notation references (swapped by setNotation)
+let TR=SOLFEJ, TRS=SOLFEJ_S;
+let notationMode='solfej';
+const WH=['C','D','E','F','G','A','B'];
+const BLK=[['C#',0],['D#',1],['F#',3],['G#',4],['A#',5]]; // [note, after-white-index]
+const A4=440;
+const SM={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const FR={};
+for(let o=0;o<=8;o++) for(const[n,s] of Object.entries(SM)){FR[n+o]=A4*Math.pow(2,((o-4)*12+(s-9))/12)}
+
+// ===== STATE =====
+let actx=null,aosc={},sust={},susOn=false;
+let showN=true,showF=false,showK=false,showG=false;
+let sndT='piano',baseO=4;
+let aD=null,dStep=0,dOk=0,dBad=0,dStart=0;
+
+function ga(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+
+// ===== AUDIO =====
+function playN(id,v=.2){
+const f=FR[id];if(!f)return;stopN(id,true);
+const c=ga(),t=c.currentTime,g=c.createGain();g.connect(c.destination);
+const os=[];
+if(sndT==='piano'){
+[1,2,3].forEach((h,i)=>{const o=c.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f*h;const hg=c.createGain();hg.gain.value=v/(h*1.8);o.connect(hg);hg.connect(g);o.start(t);os.push(o)});
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(v*.6,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+2.2);os.forEach(o=>o.stop(t+2.2));
+}else{
+const o=c.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start(t);g.gain.setValueAtTime(v*.7,t);g.gain.exponentialRampToValueAtTime(.001,t+2.5);o.stop(t+2.5);os.push(o);
+}
+aosc[id]={os,g};
+}
+function stopN(id,imm=false){
+if(susOn&&!imm){sust[id]=true;return}
+const e=aosc[id];if(!e)return;
+try{const c=ga();e.g.gain.cancelScheduledValues(c.currentTime);e.g.gain.setValueAtTime(e.g.gain.value,c.currentTime);e.g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.06);e.os.forEach(o=>{try{o.stop(c.currentTime+.08)}catch(x){}})}catch(x){}
+delete aosc[id];
+}
+function relSus(){for(const id of Object.keys(sust)){const el=document.querySelector(`[data-n="${id}"]`);if(el&&!el.classList.contains('pressed'))stopN(id,true)}sust={}}
+
+// ===== 88 KEY PIANO (A0 - C8) =====
+// Gercek piyano sirasi: A0,B0, C1..B1, C2..B2, ... C7..B7, C8
+function get88Keys(){
+const keys=[];
+// A0, B0 (ilk 2 beyaz + A#0/Bb0 siyah)
+keys.push({n:'A0',t:'w'},{n:'A#0',t:'b'},{n:'B0',t:'w'});
+// C1 - B7 (7 tam oktav)
+for(let o=1;o<=7;o++){
+for(const note of ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']){
+keys.push({n:note+o, t:note.includes('#')?'b':'w'});
+}}
+// C8 (son tus)
+keys.push({n:'C8',t:'w'});
+return keys;
+}
+const PIANO_KEYS=get88Keys();
+const WHITE_KEYS=PIANO_KEYS.filter(k=>k.t==='w');
+const KW_SIZE=28; // px - dar tuslar, 88 tus sigsin
+
+function buildP(){
+const p=document.getElementById('piano');p.innerHTML='';
+const wels=[];let wi=0;
+
+// beyaz tuslar
+for(const wk of WHITE_KEYS){
+const id=wk.n;
+const base=id.replace(/\d/,'');
+const oct=id.match(/\d+/)[0];
+const d=document.createElement('div');d.className='wk';d.dataset.n=id;
+d.style.width=KW_SIZE+'px';
+
+const isG2=(base==='C'||base==='D'||base==='E');
+const isG3=(base==='F'||base==='G'||base==='A'||base==='B');
+if(showG){if(isG2)d.classList.add('group2');if(isG3)d.classList.add('group3')}
+
+// Orta Do ve oktav baslangici isaretle
+if(id==='C4')d.classList.add('middle-c');
+const isC=(base==='C');
+if(isC)d.classList.add('oct-start');
+
+const l1=document.createElement('div');l1.className='kl'+(showN?'':' lbl-hide');l1.dataset.t='n';
+l1.textContent=isC?(TR[base]+oct):TR[base]||base;
+d.appendChild(l1);
+
+const l2=document.createElement('div');l2.className='kf lbl-hide';l2.dataset.t='f';d.appendChild(l2);
+const l3=document.createElement('div');l3.className='kk'+(showK?'':' lbl-hide');l3.dataset.t='k';d.appendChild(l3);
+p.appendChild(d);wels.push({el:d,n:id,i:wi});wi++;
+addKL(d,id);
+}
+
+// siyah tuslar
+const BLACK_KEYS=PIANO_KEYS.filter(k=>k.t==='b');
+for(const bk of BLACK_KEYS){
+const id=bk.n;
+const base=id.replace(/\d/,'');
+const oct=id.match(/\d+/)[0];
+// siyah tus, kendisinden onceki beyaz tusun sagina yerlestirilir
+// C# -> C'nin sagi, D# -> D'nin sagi, F# -> F'nin sagi, G# -> G'nin sagi, A# -> A'nin sagi
+const whiteBase=base.replace('#','');
+const refId=whiteBase+oct;
+const ref=wels.find(w=>w.n===refId);
+if(!ref)continue;
+
+const wr=document.createElement('div');wr.className='bkw';
+wr.style.left=(ref.i*KW_SIZE+KW_SIZE-8)+'px';
+
+const d=document.createElement('div');d.className='bk';d.dataset.n=id;
+const l1=document.createElement('div');l1.className='kl'+(showN?'':' lbl-hide');l1.dataset.t='n';l1.textContent=TRS[base]||base;d.appendChild(l1);
+const l2=document.createElement('div');l2.className='kf lbl-hide';l2.dataset.t='f';d.appendChild(l2);
+const l3=document.createElement('div');l3.className='kk'+(showK?'':' lbl-hide');l3.dataset.t='k';d.appendChild(l3);
+wr.appendChild(d);p.appendChild(wr);
+addKL(d,id);
+}
+updKK();buildGB();
+// scroll to middle C
+setTimeout(()=>{
+const c4=document.querySelector('[data-n="C4"]');
+if(c4)c4.scrollIntoView({inline:'center',behavior:'auto'});
+},50);
+}
+function addKL(el,id){
+let dn=false;
+const down=e=>{e.preventDefault();if(dn)return;dn=true;el.classList.add('pressed');playN(id);updND(id);handleDI(id)};
+const up=e=>{e.preventDefault();if(!dn)return;dn=false;el.classList.remove('pressed');stopN(id)};
+el.addEventListener('mousedown',down);el.addEventListener('mouseup',up);el.addEventListener('mouseleave',up);
+el.addEventListener('touchstart',down,{passive:false});el.addEventListener('touchend',up,{passive:false});el.addEventListener('touchcancel',up,{passive:false});
+}
+function updND(id){const b=id.replace(/\d/,''),o=id.match(/\d/)[0];document.getElementById('noteD').textContent=(TR[b]||TRS[b]||b)+o}
+
+// group bar
+function buildGB(){
+const gb=document.getElementById('groupBar');
+gb.style.display=showG?'flex':'none';
+if(!showG)return;
+gb.innerHTML='';
+// A0,B0 once (3'lu grubun son 2 beyaz tusu)
+const pre=document.createElement('div');pre.className='gbar-item gbar-gap';pre.style.width=(KW_SIZE*2)+'px';pre.textContent='';gb.appendChild(pre);
+for(let o=1;o<=7;o++){
+const g2=document.createElement('div');g2.className='gbar-item gbar-2';g2.style.width=(KW_SIZE*3)+'px';g2.textContent='2\'li';gb.appendChild(g2);
+const g3=document.createElement('div');g3.className='gbar-item gbar-3';g3.style.width=(KW_SIZE*4)+'px';g3.textContent='3\'lu';gb.appendChild(g3);
+}
+// C8
+const post=document.createElement('div');post.className='gbar-item gbar-gap';post.style.width=KW_SIZE+'px';post.textContent='';gb.appendChild(post);
+}
+
+// keyboard labels
+// Turkce Q klavye - e.code kullanarak fiziksel tus pozisyonlarina gore esleme
+// Alt sira (beyaz tuslar): A S D F G H J K L Ş İ
+// Ust sira (siyah tuslar): W E   T Y U   O P Ğ
+const KW_CODE={
+'KeyA':['A','C'],'KeyS':['S','D'],'KeyD':['D','E'],'KeyF':['F','F'],'KeyG':['G','G'],
+'KeyH':['H','A'],'KeyJ':['J','B'],'KeyK':['K','C+'],'KeyL':['L','D+'],
+'Semicolon':['Ş','E+'],'BracketLeft':['İ','F+']
+};
+const KB_CODE={
+'KeyW':['W','C#'],'KeyE':['E','D#'],
+'KeyT':['T','F#'],'KeyY':['Y','G#'],'KeyU':['U','A#'],
+'KeyO':['O','C#+'],'KeyP':['P','D#+'],'BracketRight':['Ğ','F#+']
+};
+function getKN_code(code){
+const m=KW_CODE[code];if(m){const n=m[1].replace('+','');return n+(m[1].includes('+')?baseO+1:baseO)}
+const mb=KB_CODE[code];if(mb){const n=mb[1].replace('+','');return n+(mb[1].includes('+')?baseO+1:baseO)}
+return null;
+}
+function getKLabel(code){
+const m=KW_CODE[code];if(m)return m[0];
+const mb=KB_CODE[code];if(mb)return mb[0];
+return null;
+}
+function updKK(){
+document.querySelectorAll('[data-t="k"]').forEach(l=>l.textContent='');
+for(const[code,arr] of Object.entries(KW_CODE)){const n=arr[1],lbl=arr[0];const o=n.includes('+')?baseO+1:baseO;const id=n.replace('+','')+o;const el=document.querySelector(`[data-n="${id}"]`);if(el){const l=el.querySelector('[data-t="k"]');if(l)l.textContent=lbl}}
+for(const[code,arr] of Object.entries(KB_CODE)){const n=arr[1],lbl=arr[0];const o=n.includes('+')?baseO+1:baseO;const id=n.replace('+','')+o;const el=document.querySelector(`[data-n="${id}"]`);if(el){const l=el.querySelector('[data-t="k"]');if(l)l.textContent=lbl}}
+}
+
+// ===== KEYBOARD (Turkce Q klavye - e.code ile) =====
+const pk=new Set();
+document.addEventListener('keydown',e=>{
+if(e.repeat)return;const code=e.code;
+if(code==='Space'){e.preventDefault();susOn=true;document.getElementById('sDot').classList.add('on');return}
+if(code==='KeyZ'){shOct(-1);return}if(code==='KeyX'){shOct(1);return}
+const id=getKN_code(code);if(!id)return;e.preventDefault();if(pk.has(code))return;pk.add(code);
+const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.add('pressed');playN(id);updND(id);handleDI(id)}
+});
+document.addEventListener('keyup',e=>{
+const code=e.code;
+if(code==='Space'){susOn=false;document.getElementById('sDot').classList.remove('on');relSus();return}
+pk.delete(code);const id=getKN_code(code);if(!id)return;
+const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.remove('pressed');stopN(id)}
+});
+
+// ===== CONTROLS =====
+function togLbl(t){
+if(t==='n'){showN=!showN;document.getElementById('btnN').classList.toggle('on',showN)}
+if(t==='f'){showF=!showF;document.getElementById('btnF').classList.toggle('on',showF)}
+if(t==='k'){showK=!showK;document.getElementById('btnK').classList.toggle('on',showK)}
+if(t==='g'){showG=!showG;document.getElementById('btnG').classList.toggle('on',showG);buildP();return}
+document.querySelectorAll(`[data-t="${t}"]`).forEach(l=>{const s=t==='n'?showN:t==='f'?showF:showK;l.classList.toggle('lbl-hide',!s)});
+}
+function shOct(d){baseO=Math.max(1,Math.min(6,baseO+d));document.getElementById('octD').textContent=baseO;updKK()}
+function setSnd(t,b){sndT=t;document.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+
+function setNotation(mode){
+notationMode=mode;
+if(mode==='solfej'){TR=SOLFEJ;TRS=SOLFEJ_S}else{TR=LETTER;TRS=LETTER_S}
+document.getElementById('btnSolfej').classList.toggle('on',mode==='solfej');
+document.getElementById('btnLetter').classList.toggle('on',mode==='letter');
+// tum tus etiketlerini guncelle
+document.querySelectorAll('.wk[data-n]').forEach(el=>{
+const id=el.dataset.n;const base=id.replace(/\d+/,'');const oct=id.match(/\d+/)[0];
+const lbl=el.querySelector('[data-t="n"]');
+if(lbl){const isC=(base==='C');lbl.textContent=isC?((TR[base]||base)+oct):(TR[base]||base)}
+});
+document.querySelectorAll('.bk[data-n]').forEach(el=>{
+const id=el.dataset.n;const base=id.replace(/\d+/,'');
+const lbl=el.querySelector('[data-t="n"]');
+if(lbl)lbl.textContent=TRS[base]||base;
+});
+// mesaj cubugunu da guncelle
+document.getElementById('noteD').textContent='--';
+// aktif drill varsa sequence label'larini guncelle
+if(aD){
+aD.labels=drillLabels(aD);
+const c=document.getElementById('seq-'+aD.id);
+if(c){const sns=c.querySelectorAll('.sn');
+aD.labels.forEach((l,i)=>{if(sns[i])sns[i].textContent=l})}
+}
+}
+function hlKey(id){
+document.querySelectorAll('.wk.hl,.bk.hl').forEach(k=>k.classList.remove('hl'));
+const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.add('hl');playN(id);updND(id);setTimeout(()=>el.classList.remove('hl'),1500)}
+}
+
+// ===== TABS =====
+function showT(id,btn){
+document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+document.getElementById('t-'+id).classList.add('on');btn.classList.add('on');stopAll();
+}
+
+// ===== DRILLS =====
+// Nota ID'sinden aktif notasyona gore label uret
+function nL(noteId,suffix){
+const base=noteId.replace(/\d+/,'');
+const name=TR[base]||TRS[base]||base;
+return suffix?name+'('+suffix+')':name;
+}
+// Akor label: birden fazla nota
+function chordL(noteIds){return noteIds.map(n=>nL(n)).join('+')}
+
+const D={
+groups:{notes:['C#4','D#4','F#4','G#4','A#4'],msg:'Siyah tus gruplarini kesfet!'},
+findAll7:{notes:['C4','D4','E4','F4','G4','A4','B4'],msg:'7 notayi bul!'},
+sharps:{notes:['F#4','C#4','G#4','D#4','A#4'],msg:'Siyah tuslari bul!'},
+scaleUp:{notes:['C4','D4','E4','F4','G4','A4','B4','C5'],msg:'Gam yukari!'},
+scaleDown:{notes:['C5','B4','A4','G4','F4','E4','D4','C4'],msg:'Gam asagi!'},
+skipUp:{notes:['C4','E4','G4','B4','D5','F4','A4'],msg:'Atlayarak!'},
+random7:{gen:()=>{const ns=['C4','D4','E4','F4','G4','A4','B4'];const r=[];for(let i=0;i<10;i++)r.push(ns[Math.floor(Math.random()*ns.length)]);return{notes:r}},msg:'Rastgele!'},
+random12:{gen:()=>{const w=['C4','D4','E4','F4','G4','A4','B4'],b=['C#4','D#4','F#4','G#4','A#4'],all=[...w,...b];const r=[];r.push(b[Math.floor(Math.random()*b.length)]);for(let i=1;i<10;i++)r.push(all[Math.floor(Math.random()*all.length)]);for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return{notes:r}},msg:'Siyah dahil!'},
+speed:{gen:()=>{const ns=['C4','D4','E4','F4','G4','A4','B4'];const r=[];for(let i=0;i<15;i++)r.push(ns[Math.floor(Math.random()*ns.length)]);return{notes:r,timed:true}},msg:'HIZ TESTI!'},
+octave:{gen:()=>{const ns=['C','D','E','F','G','A','B'];const r=[];for(let i=0;i<8;i++){const n=ns[Math.floor(Math.random()*ns.length)];const o=[3,4,5][Math.floor(Math.random()*3)];r.push(n+o)}return{notes:r,showOct:true}},msg:'Farkli oktavlar!'},
+rhythm1:{notes:['C4','D4','E4','F4','G4','F4','E4','D4'],msg:'Ritimle cal!',metro:true},
+'5f':{notes:['C4','D4','E4','F4','G4','F4','E4','D4','C4'],suffixes:['1','2','3','4','5','4','3','2','1'],msg:'Sag el 5 parmak!',fingers:{C4:'1',D4:'2',E4:'3',F4:'4',G4:'5'}},
+'5fl':{notes:['C4','D4','E4','F4','G4','F4','E4','D4','C4'],suffixes:['5','4','3','2','1','2','3','4','5'],msg:'Sol el 5 parmak!',fingers:{C4:'5',D4:'4',E4:'3',F4:'2',G4:'1'}},
+gam:{notes:['C4','D4','E4','F4','G4','A4','B4','C5'],suffixes:['1','2','3','1','2','3','4','5'],msg:'Tam gam!'},
+ost:{notes:['C3','G3','C3','G3','C3','G3','C3','G3'],msg:'Ostinato!'},
+chordC:{notes:['C4'],chord:['C4','E4','G4'],msg:'Major akor!'},
+arp:{notes:['C4','E4','G4','C5','G4','E4','C4'],msg:'Kirik akor!'},
+jb:{notes:['E4','E4','E4','E4','E4','E4','E4','G4','C4','D4','E4'],msg:'Jingle Bells!'},
+ode:{notes:['E4','E4','F4','G4','G4','F4','E4','D4','C4','C4','D4','E4','E4','D4','D4'],msg:'Ode to Joy!'},
+twinkle:{notes:['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4'],msg:'Twinkle Twinkle!'},
+mary:{notes:['E4','D4','C4','D4','E4','E4','E4','D4','D4','D4','E4','G4','G4'],msg:'Mary Had a Little Lamb!'},
+hbd:{notes:['C4','C4','D4','C4','F4','E4','C4','C4','D4','C4','G4','F4'],msg:'Happy Birthday!'},
+cancan:{notes:['E4','F4','E4','D4','E4','F4','E4','D4','C4','E4','G4','G4','A4','G4','F4','E4','D4','C4'],msg:'Can Can!'},
+elise:{notes:['E5','D#5','E5','D#5','E5','B4','D5','C5','A4'],msg:'Fur Elise!'},
+turk:{notes:['B4','A4','G#4','A4','C5','A4','C5','D5','B4','A4','G#4','A4'],msg:'Turk Marsi!'},
+// Seviye 2 - Hallelujah
+hallR:{notes:['C4','E4','G4','A4','A4','G4','E4','G4','F4','E4','D4','C4'],msg:'Hallelujah - Sag El!'},
+hallL:{notes:['C3','G3','A3','F3','C3','G3','A3','F3'],msg:'Hallelujah - Sol El!'},
+// Seviye 2 - River Flows in You
+riverR:{notes:['A4','B4','C5','B4','A4','E4','A4','B4','C5','B4','A4','G4','F4','E4'],msg:'River Flows - Sag El!'},
+riverL:{notes:['A3','E4','A3','E4','A3','E4','A3','E4','F3','C4','F3','C4'],msg:'River Flows - Sol El!'},
+// Seviye 2 - Amelie (Comptine)
+amelieR:{notes:['E5','D5','E5','B4','D5','C5','E5','D5','E5','B4','C5','B4','A4','B4'],msg:'Amelie - Sag El!'},
+amelieL:{notes:['E3','B3','C4','B3','E3','B3','C4','B3','A2','E3','A3','E3','A2','E3','A3','E3'],msg:'Amelie - Sol El!'},
+// Seviye 3 - Nuvole Bianche
+nuvR:{notes:['E5','F5','E5','D5','C5','D5','E5','C5','B4','A4','B4','C5','A4'],msg:'Nuvole Bianche - Sag El!'},
+nuvL:{notes:['E3','B3','E4','B3','E3','B3','E4','B3','A3','E4','A4','E4','A3','E4','A4','E4'],msg:'Nuvole Bianche - Sol El!'},
+// Seviye 3 - Una Mattina
+matR:{notes:['E5','F#5','G5','F#5','E5','D5','C#5','D5','E5','D5','C#5','B4','A4'],msg:'Una Mattina - Sag El!'},
+matL:{notes:['A3','E4','A4','E4','A3','E4','A4','E4','D3','A3','D4','A3','D3','A3','D4','A3'],msg:'Una Mattina - Sol El!'},
+// Seviye 3 - I Giorni
+giorR:{notes:['F#5','G5','A5','G5','F#5','E5','D5','E5','F#5','E5','D5','C#5','B4'],msg:'I Giorni - Sag El!'},
+giorL:{notes:['D3','A3','D4','F#3','A3','D4','A3','F#3','G3','D4','G4','B3','D4','G4','D4','B3'],msg:'I Giorni - Sol El!'},
+// Experience
+expL:{notes:['D3','A3','D4','F#3','A3','D4','A3','F#3'],msg:'Experience sol el!'},
+expM:{notes:['F#4','G4','A4','F#4','E4','D4'],msg:'Experience melodi!'},
+};
+
+// Drill label'larini aktif notasyona gore hesapla
+function drillLabels(d){
+if(d.chord) return [chordL(d.chord)];
+return d.notes.map((n,i)=>{
+const suf=d.suffixes?d.suffixes[i]:null;
+const base=n.replace(/\d+/,'');
+const oct=n.match(/\d+/)[0];
+const name=TR[base]||TRS[base]||base;
+if(suf) return name+'('+suf+')';
+if(d.showOct) return name+oct;
+return name;
+});
+}
+
+function startD(id){
+stopAll();let d=D[id];if(!d)return;
+if(d.gen){const g=d.gen();d={...d,...g}}
+aD={id,...d};
+aD.labels=drillLabels(aD);
+dStep=0;dOk=0;dBad=0;dStart=Date.now();
+const btn=document.querySelector(`#drill-${id} .dr-b`);if(btn){btn.textContent='Durdur';btn.classList.add('stop');btn.onclick=()=>stopD(id)}
+renSeq(id);hlDN();setMsg(d.msg,'inf');
+if(d.fingers){showF=true;document.getElementById('btnF').classList.add('on');document.querySelectorAll('[data-t="f"]').forEach(l=>l.classList.remove('lbl-hide'));for(const[n,f] of Object.entries(d.fingers)){const el=document.querySelector(`[data-n="${n}"]`);if(el){const fl=el.querySelector('[data-t="f"]');if(fl)fl.textContent=f}}}
+if(d.metro){sBPM(60);if(!metroOn)togMetro()}
+}
+function renSeq(id){
+const c=document.getElementById('seq-'+id);if(!c)return;c.innerHTML='';
+aD.labels.forEach((l,i)=>{
+if(i>0){const a=document.createElement('span');a.className='sa';a.textContent='\u203A';c.appendChild(a)}
+const d=document.createElement('div');d.className='sn'+(i===0?' cur':'');d.textContent=l;d.dataset.i=i;c.appendChild(d);
+})}
+function hlDN(){
+if(!aD)return;
+document.querySelectorAll('.wk.hl,.bk.hl').forEach(k=>k.classList.remove('hl'));
+if(dStep>=aD.notes.length){dComp();return}
+if(aD.chord&&dStep===0){aD.chord.forEach(n=>{const el=document.querySelector(`[data-n="${n}"]`);if(el)el.classList.add('hl')})}
+else{const el=document.querySelector(`[data-n="${aD.notes[dStep]}"]`);if(el)el.classList.add('hl')}
+}
+function handleDI(id){
+if(!aD)return;
+const exp=aD.notes[dStep];
+if(aD.chord&&dStep===0){
+if(aD.chord.includes(id)){const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.add('correct');setTimeout(()=>el.classList.remove('correct'),350)}
+aD._ch=aD._ch||new Set();aD._ch.add(id);if(aD._ch.size>=aD.chord.length){dOk++;advD()}}return}
+if(id===exp){dOk++;const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.add('correct');setTimeout(()=>el.classList.remove('correct'),300)}
+const se=document.querySelector(`#seq-${aD.id} [data-i="${dStep}"]`);if(se){se.classList.remove('cur');se.classList.add('ok')}advD()}
+else{dBad++;const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),350)}
+const b=id.replace(/\d/,'');setMsg('Yanlis! '+((TR[b]||TRS[b]||b))+' degil. Tekrar dene.','er')}
+}
+function advD(){
+dStep++;if(dStep<aD.notes.length){const se=document.querySelector(`#seq-${aD.id} [data-i="${dStep}"]`);if(se)se.classList.add('cur');hlDN();setMsg(aD.msg,'inf')}else hlDN()
+}
+function dComp(){
+document.querySelectorAll('.wk.hl,.bk.hl').forEach(k=>k.classList.remove('hl'));
+if(aD.metro&&metroOn)togMetro();
+const t=dOk+dBad,pct=t>0?Math.round(dOk/t*100):100;
+let msg=`Tebrikler! %${pct} basari (${dOk} dogru, ${dBad} yanlis)`;
+if(aD.timed){const sec=((Date.now()-dStart)/1000).toFixed(1);msg+=` - Sure: ${sec}s`;const st=document.getElementById('stats-'+aD.id);if(st)st.textContent=`Son sure: ${sec} saniye`}
+setMsg(msg,'ok');
+const btn=document.querySelector(`#drill-${aD.id} .dr-b`);if(btn){btn.textContent='Tekrar';btn.classList.remove('stop');const oid=aD.id;btn.onclick=()=>startD(oid)}
+aD=null;
+}
+function stopD(id){
+document.querySelectorAll('.wk.hl,.bk.hl').forEach(k=>k.classList.remove('hl'));
+if(metroOn)togMetro();
+const btn=document.querySelector(`#drill-${id} .dr-b`);if(btn){btn.textContent='Basla';btn.classList.remove('stop');btn.onclick=()=>startD(id)}
+const c=document.getElementById('seq-'+id);if(c)c.innerHTML='';
+aD=null;setMsg('','');
+}
+function stopAll(){if(aD)stopD(aD.id);document.querySelectorAll('[data-t="f"]').forEach(l=>l.textContent='')}
+function setMsg(t,c){const el=document.getElementById('msgT');el.textContent=t;el.className='mt'+(c?' '+c:'')}
+
+// ===== METRONOME =====
+let metroI=null,metroOn=false,metroBPM=60,metroB=0;
+function togMetro(){
+const btn=document.getElementById('mBtn');
+if(metroOn){clearInterval(metroI);metroOn=false;btn.textContent='Basla';document.querySelectorAll('.bdd').forEach(d=>d.classList.remove('on'));metroB=0}
+else{metroOn=true;btn.textContent='Durdur';mTick();metroI=setInterval(mTick,60000/metroBPM)}
+}
+function mTick(){
+const c=ga(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=metroB===0?1000:700;o.connect(g);g.connect(c.destination);g.gain.value=metroB===0?.22:.1;g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.07);o.start(c.currentTime);o.stop(c.currentTime+.07);
+document.querySelectorAll('.bdd').forEach(d=>d.classList.remove('on'));const dot=document.querySelector(`.bdd[data-b="${metroB}"]`);if(dot)dot.classList.add('on');metroB=(metroB+1)%4;
+}
+function sBPM(v){metroBPM=Math.max(40,Math.min(180,parseInt(v)));document.getElementById('bpmD').textContent=metroBPM;document.getElementById('bpmS').value=metroBPM;if(metroOn){clearInterval(metroI);metroI=setInterval(mTick,60000/metroBPM)}}
+function chBPM(d){sBPM(metroBPM+d)}
+
+// ===== PRACTICE =====
+const pg=document.getElementById('pGrid'),pd=JSON.parse(localStorage.getItem('pp')||'{}');
+for(let i=0;i<28;i++){const d=document.createElement('div');d.className='pday'+(pd[i]?' done':'');d.addEventListener('click',()=>{d.classList.toggle('done');pd[i]=d.classList.contains('done');localStorage.setItem('pp',JSON.stringify(pd))});pg.appendChild(d)}
+for(let i=1;i<=5;i++){const bar=document.getElementById('b'+i),lbl=document.getElementById('p'+i),sv=localStorage.getItem('pb'+i)||'0';bar.style.width=sv+'%';lbl.textContent=sv+'%';bar.parentElement.addEventListener('click',()=>{let c=parseInt(localStorage.getItem('pb'+i)||'0');c=(c+10)%110;bar.style.width=c+'%';lbl.textContent=c+'%';localStorage.setItem('pb'+i,c)})}
+
+// ===== SCROLL =====
+window.addEventListener('scroll',()=>{document.getElementById('piano-area').classList.toggle('shadow',window.scrollY>10)});
+
+// ===== INIT =====
+buildP();
+</script>
+</body>
+</html>
